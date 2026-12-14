@@ -147,8 +147,7 @@ export async function streamKimi(req: KimiRequest): Promise<Response> {
     const data = await resp.json();
     throw new KimiError(
       data?.error?.message ?? `Kimi API error: ${resp.status}`,
-      resp.status,
-      data
+      resp.status
     );
   }
 
