@@ -1,9 +1,11 @@
+import { isAuthorized } from "@/lib/auth";
 import { streamKimi, KimiError, ChatMessage } from "@/lib/kimi";
 import { logResponse } from "@/lib/logger";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  if (!isAuthorized(req)) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
   const startTime = Date.now();
 
   let requestData: {
