@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 
 interface ModelResult {
   content: string;
-  reasoning?: string;
   usage?: {
     prompt_tokens: number;
     completion_tokens: number;
@@ -20,7 +19,6 @@ const MODELS = {
   "kimi-k2": {
     name: "Kimi K2",
     endpoint: "/api/kimi/stream",
-    hasReasoning: true,
     modelParam: "kimi-k2",
     provider: "kimi",
   },
@@ -35,7 +33,6 @@ const MODELS = {
   "gpt-4.1": {
     name: "GPT-4.1",
     endpoint: "/api/openai/stream",
-    hasReasoning: false,
     modelParam: "gpt-4.1",
     provider: "openai",
   },
@@ -53,7 +50,7 @@ const MODELS = {
     modelParam: "gpt-4.1-nano",
     provider: "openai",
   },
-  // OpenAI models - O-series (reasoning)
+  // OpenAI O-series models
   "o3": {
     name: "o3",
     endpoint: "/api/openai/stream",
@@ -81,7 +78,6 @@ export default function ComparePage() {
       Object.keys(MODELS).map((key) => [key, { content: "", loading: false }])
     ) as Record<ModelKey, ModelResult>
   );
-  const [expandedReasoning, setExpandedReasoning] = useState<ModelKey | null>(null);
   const abortControllersRef = useRef<Record<string, AbortController>>({});
 
   function toggleModel(model: ModelKey) {
@@ -142,7 +138,6 @@ export default function ComparePage() {
 
       const decoder = new TextDecoder();
       let content = "";
-      let reasoning = "";
       let usage = null;
       let buffer = "";
 
@@ -168,13 +163,6 @@ export default function ComparePage() {
                   [modelKey]: { ...prev[modelKey], content, loading: true },
                 }));
               }
-              if (data.reasoning) {
-                reasoning += data.reasoning;
-                setResults((prev) => ({
-                  ...prev,
-                  [modelKey]: { ...prev[modelKey], reasoning, loading: true },
-                }));
-              }
               if (data.usage) {
                 usage = data.usage;
               }
@@ -189,7 +177,6 @@ export default function ComparePage() {
         ...prev,
         [modelKey]: {
           content,
-          reasoning: reasoning || undefined,
           usage: usage || undefined,
           loading: false,
           durationMs: Date.now() - startTime,
@@ -387,28 +374,6 @@ export default function ComparePage() {
                   <div className="p-4 max-h-[500px] overflow-auto">
                     {result.error && (
                       <div className="text-red-400 text-sm">{result.error}</div>
-                    )}
-
-                    {/* Reasoning (Kimi) */}
-                    {result.reasoning && (
-                      <div className="mb-3">
-                        <button
-                          onClick={() =>
-                            setExpandedReasoning(
-                              expandedReasoning === modelKey ? null : modelKey
-                            )
-                          }
-                          className="text-xs text-yellow-400 hover:text-yellow-300 mb-1"
-                        >
-                          {expandedReasoning === modelKey ? "▼ Hide" : "▶ Show"}{" "}
-                          reasoning
-                        </button>
-                        {expandedReasoning === modelKey && (
-                          <div className="text-sm text-yellow-200 whitespace-pre-wrap bg-gray-800 rounded p-2 mt-1">
-                            {result.reasoning}
-                          </div>
-                        )}
-                      </div>
                     )}
 
                     {/* Main Content */}
