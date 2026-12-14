@@ -34,7 +34,6 @@ export async function POST(req: Request) {
 
     // Accumulate for logging
     let fullContent = "";
-    let fullReasoning = "";
     let finalUsage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
 
     const stream = new ReadableStream({
@@ -59,7 +58,6 @@ export async function POST(req: Request) {
                 systemPrompt,
                 maxTokens: maxTokens || 5000,
                 content: fullContent,
-                reasoningContent: fullReasoning || undefined,
                 usage: finalUsage,
                 durationMs,
               });
@@ -85,13 +83,11 @@ export async function POST(req: Request) {
 
                   // Accumulate content for logging
                   if (delta?.content) fullContent += delta.content;
-                  if (delta?.reasoning_content) fullReasoning += delta.reasoning_content;
                   if (usage) finalUsage = usage;
 
                   if (delta || usage) {
                     const event = {
                       content: delta?.content || "",
-                      reasoning: delta?.reasoning_content || "",
                       usage: usage || null,
                     };
                     controller.enqueue(
@@ -132,7 +128,7 @@ export async function POST(req: Request) {
 
     if (e instanceof KimiError) {
       return new Response(
-        JSON.stringify({ error: e.message, raw: e.raw }),
+        JSON.stringify({ error: e.message }),
         { status: e.status ?? 500, headers: { "Content-Type": "application/json" } }
       );
     }
