@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       });
 
       return NextResponse.json(
-        { ok: false, error: e.message, raw: e.raw },
+        { ok: false, error: e.message },
         { status: e.status ?? 500 }
       );
     }
