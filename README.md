@@ -7,7 +7,7 @@ A Next.js sandbox for multi-model LLM comparison with Moonshot Kimi and OpenAI m
 - **A/B Model Comparison** - Run the same prompt through multiple models side-by-side
 - **Multi-turn Chat** - Conversation history with context retention testing
 - **Prompt Templates** - 6 reusable templates for common tasks
-- **Streaming Responses** - Real-time output with reasoning display (Kimi)
+- **Streaming Responses** - Real-time model output; internal reasoning is never surfaced
 - **Response Logging** - All responses logged to JSONL for analysis
 - **Token Tracking** - Usage stats per request and cumulative
 
@@ -28,7 +28,7 @@ npm install
 
 ### Configure Environment
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` and set the provider keys:
 
 ```env
 # Kimi / Moonshot
@@ -47,6 +47,15 @@ npm run dev
 
 Open http://localhost:3000
 
+## Access Boundary
+
+- The development and start scripts bind to `127.0.0.1`; the default mode is local-only.
+- API routes reject non-loopback requests unless `STARFIELD_DEV_ACCESS_TOKEN` is configured with at least 32 random characters.
+- When configured, the UI exchanges the operator token for a short-lived HttpOnly, SameSite=Strict session cookie. The token is not stored in browser storage.
+- Provider API keys remain server-side. Never prefix them with `NEXT_PUBLIC_`.
+- This repository is an isolated model-evaluation sandbox. It does not connect to production Oracle/STARFIELD state, CIN-Core memory, Eve, or CoreMesh.
+- Internal reasoning fields and raw provider response payloads are discarded; they are not streamed, displayed, or persisted.
+
 ## Pages
 
 | Route | Purpose |
@@ -59,7 +68,7 @@ Open http://localhost:3000
 
 ### Kimi (Moonshot)
 - Kimi K2
-- Kimi K2.5 (with reasoning content)
+- Kimi K2.5
 
 ### OpenAI
 - GPT-4.1, GPT-4.1 Mini, GPT-4.1 Nano
@@ -74,7 +83,8 @@ Open http://localhost:3000
 | `/api/openai` | POST | OpenAI completion |
 | `/api/openai/stream` | POST | OpenAI streaming |
 | `/api/templates` | GET | List/load prompt templates |
-| `/api/logs` | GET | View response logs and stats |
+| `/api/logs` | GET | View response logs and stats (authenticated) |
+| `/api/auth` | GET/POST/DELETE | Local access check and operator session |
 
 ## Prompt Templates
 
@@ -132,7 +142,7 @@ kimi-sandbox/
 
 ### Kimi
 - `temperature` must be exactly `1` (API requirement)
-- Returns `reasoning_content` field with chain-of-thought
+- Provider-internal reasoning fields are discarded; they are not returned to the UI or written to logs
 - Free tier: 500 RPM / 3M TPM
 
 ### OpenAI
