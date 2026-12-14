@@ -21,14 +21,12 @@ export interface OpenAIResponse {
   content: string;
   usage: OpenAIUsage;
   model: string;
-  raw: unknown;
 }
 
 export class OpenAIError extends Error {
   constructor(
     message: string,
     public status?: number,
-    public raw?: unknown
   ) {
     super(message);
     this.name = "OpenAIError";
@@ -84,8 +82,7 @@ export async function callOpenAI(req: OpenAIRequest): Promise<OpenAIResponse> {
   if (!resp.ok) {
     throw new OpenAIError(
       data?.error?.message ?? `OpenAI API error: ${resp.status}`,
-      resp.status,
-      data
+      resp.status
     );
   }
 
@@ -100,7 +97,6 @@ export async function callOpenAI(req: OpenAIRequest): Promise<OpenAIResponse> {
     content,
     usage,
     model: data.model,
-    raw: data,
   };
 }
 
