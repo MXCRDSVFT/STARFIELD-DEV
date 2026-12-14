@@ -23,16 +23,13 @@ export interface KimiUsage {
 
 export interface KimiResponse {
   content: string;
-  reasoningContent?: string;
   usage: KimiUsage;
-  raw: unknown;
 }
 
 export class KimiError extends Error {
   constructor(
     message: string,
     public status?: number,
-    public raw?: unknown
   ) {
     super(message);
     this.name = "KimiError";
@@ -93,8 +90,7 @@ export async function callKimi(req: KimiRequest): Promise<KimiResponse> {
   if (!resp.ok) {
     throw new KimiError(
       data?.error?.message ?? `Kimi API error: ${resp.status}`,
-      resp.status,
-      data
+      resp.status
     );
   }
 
@@ -110,15 +106,12 @@ export async function callKimi(req: KimiRequest): Promise<KimiResponse> {
 
   return {
     content: message?.content ?? "",
-    reasoningContent: message?.reasoning_content,
     usage,
-    raw: data,
   };
 }
 
 export interface KimiStreamCallbacks {
   onContent?: (delta: string) => void;
-  onReasoning?: (delta: string) => void;
   onUsage?: (usage: KimiUsage) => void;
   onDone?: () => void;
   onError?: (error: Error) => void;
