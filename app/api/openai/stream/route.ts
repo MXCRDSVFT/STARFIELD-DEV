@@ -87,7 +87,7 @@ export async function POST(req: Request) {
                   if (delta?.content) {
                     fullContent += delta.content;
                     controller.enqueue(
-                      encoder.encode(`data: ${JSON.stringify({ content: delta.content, reasoning: "", usage: null })}\n\n`)
+                      encoder.encode(`data: ${JSON.stringify({ content: delta.content, usage: null })}\n\n`)
                     );
                   }
 
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
                       total_tokens: usage.total_tokens || 0,
                     };
                     controller.enqueue(
-                      encoder.encode(`data: ${JSON.stringify({ content: "", reasoning: "", usage: finalUsage })}\n\n`)
+                      encoder.encode(`data: ${JSON.stringify({ content: "", usage: finalUsage })}\n\n`)
                     );
                   }
                 } catch {
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
 
     if (e instanceof OpenAIError) {
       return new Response(
-        JSON.stringify({ error: e.message, raw: e.raw }),
+        JSON.stringify({ error: e.message }),
         { status: e.status ?? 500, headers: { "Content-Type": "application/json" } }
       );
     }
