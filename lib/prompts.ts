@@ -9,7 +9,7 @@ export interface PromptTemplate {
 const PROMPTS_DIR = join(process.cwd(), "prompts");
 
 export function loadTemplate(name: string): string {
-  if (!listTemplates().includes(name) || name.includes("/") || name.includes("\\\\")) {
+  if (!listTemplates().includes(name) || name.includes("/") || name.includes("\\")) {
     throw new Error("Template name is not in the approved list");
   }
   const filePath = join(PROMPTS_DIR, `${name}.md`);
