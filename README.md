@@ -45,7 +45,9 @@ OPENAI_API_KEY=your-openai-key
 npm run dev
 ```
 
-Open http://localhost:3000
+Open http://127.0.0.1:3000
+
+Run the static security-contract tests with `npm test`.
 
 ## Access Boundary
 
