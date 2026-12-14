@@ -16,13 +16,17 @@ function sameOrigin(request: Request): boolean {
 }
 
 export async function GET(request: Request) {
-  if (isAuthorized(request)) return NextResponse.json({ ok: true });
-  return NextResponse.json({ ok: false, authRequired: true }, { status: 401 });
+  if (isAuthorized(request)) return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: false, authRequired: true }, { status: 401, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) {
-    return NextResponse.json({ ok: false, error: "same_origin_required" }, { status: 403 });
+    return NextResponse.json({ ok: false, error: "same_origin_required" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
+    return NextResponse.json({ ok: false, error: "request_too_large" }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
   const secret = process.env.STARFIELD_DEV_ACCESS_TOKEN ?? "";
   if (secret.length < 32) {
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
   }
   const expected = Buffer.from(secret, "utf8");
   const supplied = Buffer.from(token, "utf8");
-  if (!timingSafeEqual(expected, supplied)) {
+  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
   const response = NextResponse.json({ ok: true });
