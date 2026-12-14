@@ -1,9 +1,11 @@
+import { isAuthorized } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { listTemplates, loadTemplate } from "@/lib/prompts";
 
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
+  if (!isAuthorized(req)) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   const { searchParams } = new URL(req.url);
   const name = searchParams.get("name");
 
