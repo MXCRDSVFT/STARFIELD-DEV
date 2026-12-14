@@ -1,3 +1,4 @@
+import { isAuthorized } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { callKimi, KimiError, ChatMessage } from "@/lib/kimi";
 import { logResponse } from "@/lib/logger";
@@ -5,6 +6,7 @@ import { logResponse } from "@/lib/logger";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  if (!isAuthorized(req)) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   const startTime = Date.now();
 
   try {
