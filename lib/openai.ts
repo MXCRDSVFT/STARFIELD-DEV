@@ -129,8 +129,7 @@ export async function streamOpenAI(req: OpenAIRequest): Promise<Response> {
     const data = await resp.json();
     throw new OpenAIError(
       data?.error?.message ?? `OpenAI API error: ${resp.status}`,
-      resp.status,
-      data
+      resp.status
     );
   }
 
