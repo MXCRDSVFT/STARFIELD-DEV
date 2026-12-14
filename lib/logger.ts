@@ -10,7 +10,6 @@ export interface LogEntry {
   systemPrompt?: string;
   maxTokens: number;
   content: string;
-  reasoningContent?: string;
   usage: {
     prompt_tokens: number;
     completion_tokens: number;
