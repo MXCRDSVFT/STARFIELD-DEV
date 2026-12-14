@@ -46,6 +46,19 @@ export function logResponse(entry: Omit<LogEntry, "id" | "timestamp">): LogEntry
   return fullEntry;
 }
 
+export function sanitizeLogEntry(value: unknown): LogEntry | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const {
+    reasoningContent: _reasoningContent,
+    reasoning_content: _reasoningContentSnake,
+    raw: _raw,
+    providerResponse: _providerResponse,
+    ...safe
+  } = record;
+  return safe as unknown as LogEntry;
+}
+
 export function readLogs(limit?: number): LogEntry[] {
   ensureLogsDir();
 
@@ -58,7 +71,7 @@ export function readLogs(limit?: number): LogEntry[] {
 
   const entries = lines.map((line) => {
     try {
-      return JSON.parse(line) as LogEntry;
+      return sanitizeLogEntry(JSON.parse(line));
     } catch {
       return null;
     }
